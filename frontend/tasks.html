@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Tasks</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+</head>
+
+<body class="bg-light">
+
+    <!-- Navbar -->
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+        <div class="container">
+
+            <a class="navbar-brand"
+                href="dashboard.html">
+
+                Smart Task Marketplace
+
+            </a>
+
+            <div class="navbar-nav">
+
+                <a class="nav-link"
+                    href="dashboard.html">
+
+                    Dashboard
+
+                </a>
+
+                <a class="nav-link active"
+                    href="tasks.html">
+
+                    Tasks
+
+                </a>
+
+                <a class="nav-link"
+                    href="workers.html">
+
+                    Workers
+
+                </a>
+
+                <a class="nav-link"
+                    href="recommendations.html">
+
+                    Recommendations
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+    <div class="container mt-4">
+
+        <!-- Success Message -->
+
+        <div
+            id="messageBox"
+            class="alert alert-success d-none">
+
+        </div>
+
+        <!-- Create Task -->
+
+        <div class="card shadow">
+
+            <div class="card-body">
+
+                <h2 class="mb-4">
+                    Create Task
+                </h2>
+
+                <div class="row">
+
+                    <div class="col-md-8">
+
+                        <input
+                            type="text"
+                            id="title"
+                            class="form-control"
+                            placeholder="Enter Task Title">
+
+                    </div>
+
+                    <div class="col-md-4">
+
+                        <button
+                            onclick="addTask()"
+                            class="btn btn-primary w-100">
+
+                            Create Task
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Tasks List -->
+
+        <div class="mt-4">
+
+            <h3>
+                All Tasks
+            </h3>
+
+            <div id="tasks"></div>
+
+        </div>
+
+    </div>
+
+    <script src="js/api.js"></script>
+
+    <script>
+
+        function showMessage(message) {
+
+            const box =
+                document.getElementById(
+                    "messageBox"
+                );
+
+            box.innerText =
+                message;
+
+            box.classList.remove(
+                "d-none"
+            );
+
+            setTimeout(() => {
+
+                box.classList.add(
+                    "d-none"
+                );
+
+            }, 3000);
+        }
+
+        async function loadTasks() {
+
+            try {
+
+                const tasks =
+                    await getTasks();
+
+                let html = "";
+
+                tasks.forEach(task => {
+
+                    let badge = "";
+
+                    if (
+                        task.status ===
+                        "Pending"
+                    ) {
+
+                        badge =
+                            '<span class="badge bg-warning">Pending</span>';
+                    }
+
+                    else if (
+                        task.status ===
+                        "Assigned"
+                    ) {
+
+                        badge =
+                            '<span class="badge bg-info">Assigned</span>';
+                    }
+
+                    else {
+
+                        badge =
+                            '<span class="badge bg-success">Completed</span>';
+                    }
+
+                    html += `
+
+                    <div class="card mb-3 shadow-sm">
+
+                        <div class="card-body">
+
+                            <div class="d-flex justify-content-between">
+
+                                <h5>
+                                    ${task.title}
+                                </h5>
+
+                                ${badge}
+
+                            </div>
+
+                            <hr>
+
+                            <p>
+
+                                <b>Category:</b>
+
+                                ${task.category}
+
+                            </p>
+
+                            <p>
+
+                                <b>Difficulty:</b>
+
+                                ${task.difficulty}
+
+                            </p>
+
+                            <p>
+
+                                <b>Assigned Worker:</b>
+
+                                ${task.assigned_worker_id ?? "Not Assigned"}
+
+                            </p>
+
+                            <div>
+
+                                ${task.status !== "Completed" ? `
+
+                                <button
+                                    class="btn btn-success me-2"
+                                    onclick="assign(${task.id})">
+
+                                    Assign
+
+                                </button>
+
+                                <button
+                                    class="btn btn-warning me-2"
+                                    onclick="completeTaskUI(${task.id})">
+
+                                    Complete
+
+                                </button>
+
+                                ` : ""}
+
+                                <button
+                                    class="btn btn-primary"
+                                    onclick="viewRecommendations(${task.id})">
+
+                                    Recommend
+
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    `;
+                });
+
+                document.getElementById(
+                    "tasks"
+                ).innerHTML =
+                    html;
+
+            }
+
+            catch (error) {
+
+                alert(
+                    "Unable to load tasks"
+                );
+
+                console.error(error);
+            }
+        }
+
+        async function addTask() {
+
+            const title =
+                document.getElementById(
+                    "title"
+                ).value.trim();
+
+            if (
+                title === ""
+            ) {
+
+                alert(
+                    "Please enter a task title"
+                );
+
+                return;
+            }
+
+            try {
+
+                await createTask(
+                    title
+                );
+
+                showMessage(
+                    "Task created successfully"
+                );
+
+                document.getElementById(
+                    "title"
+                ).value = "";
+
+                loadTasks();
+
+            }
+
+            catch (error) {
+
+                alert(
+                    "Unable to create task"
+                );
+            }
+        }
+
+        async function assign(taskId) {
+
+            try {
+
+                await assignTask(
+                    taskId
+                );
+
+                showMessage(
+                    "Task assigned successfully"
+                );
+
+                loadTasks();
+
+            }
+
+            catch (error) {
+
+                alert(
+                    "Unable to assign task"
+                );
+            }
+        }
+
+        async function completeTaskUI(taskId) {
+
+            try {
+
+                await completeTask(
+                    taskId
+                );
+
+                showMessage(
+                    "Task completed successfully"
+                );
+
+                loadTasks();
+
+            }
+
+            catch (error) {
+
+                alert(
+                    "Unable to complete task"
+                );
+            }
+        }
+
+        function viewRecommendations(taskId) {
+
+            window.location.href =
+                `recommendations.html?taskId=${taskId}`;
+        }
+
+        loadTasks();
+
+    </script>
+
+</body>
+
+</html>

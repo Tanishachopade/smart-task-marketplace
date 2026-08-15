@@ -1,0 +1,25 @@
+# Python
+
+.venv/
+__pycache__/
+*.pyc
+
+# Environment Variables
+
+.env
+
+# VS Code
+
+.vscode/
+
+# IntelliJ
+
+.idea/
+
+# Node
+
+node_modules/
+
+# OS Files
+
+.DS_Store
