@@ -25,7 +25,7 @@
 
             <div class="navbar-nav">
 
-                <a class="nav-link" href="dashboard.html">
+                <a class="nav-link active" href="dashboard.html">
                     Dashboard
                 </a>
 
@@ -47,6 +47,7 @@
 
     </nav>
 
+
     <div class="container mt-5">
 
         <div class="text-center mb-5">
@@ -61,6 +62,9 @@
 
         </div>
 
+
+        <!-- Task Statistics -->
+
         <div class="row g-4">
 
             <div class="col-md-3">
@@ -71,9 +75,12 @@
 
                         <h6>Total Tasks</h6>
 
-                        <h1 id="totalTasks"
+                        <h1
+                            id="totalTasks"
                             class="text-primary">
+
                             0
+
                         </h1>
 
                     </div>
@@ -81,6 +88,7 @@
                 </div>
 
             </div>
+
 
             <div class="col-md-3">
 
@@ -90,9 +98,12 @@
 
                         <h6>Pending</h6>
 
-                        <h1 id="pendingTasks"
+                        <h1
+                            id="pendingTasks"
                             class="text-warning">
+
                             0
+
                         </h1>
 
                     </div>
@@ -100,6 +111,7 @@
                 </div>
 
             </div>
+
 
             <div class="col-md-3">
 
@@ -109,9 +121,12 @@
 
                         <h6>Assigned</h6>
 
-                        <h1 id="assignedTasks"
+                        <h1
+                            id="assignedTasks"
                             class="text-info">
+
                             0
+
                         </h1>
 
                     </div>
@@ -119,6 +134,7 @@
                 </div>
 
             </div>
+
 
             <div class="col-md-3">
 
@@ -128,9 +144,12 @@
 
                         <h6>Completed</h6>
 
-                        <h1 id="completedTasks"
+                        <h1
+                            id="completedTasks"
                             class="text-success">
+
                             0
+
                         </h1>
 
                     </div>
@@ -141,7 +160,10 @@
 
         </div>
 
+
         <div class="row mt-4">
+
+            <!-- Total Workers -->
 
             <div class="col-md-6">
 
@@ -149,11 +171,16 @@
 
                     <div class="card-body text-center">
 
-                        <h5>Total Workers</h5>
+                        <h5>
+                            Total Workers
+                        </h5>
 
-                        <h1 id="totalWorkers"
+                        <h1
+                            id="totalWorkers"
                             class="text-dark">
+
                             0
+
                         </h1>
 
                     </div>
@@ -162,13 +189,18 @@
 
             </div>
 
+
+            <!-- Project Features -->
+
             <div class="col-md-6">
 
                 <div class="card shadow">
 
                     <div class="card-body">
 
-                        <h5>Project Features</h5>
+                        <h5>
+                            Project Features
+                        </h5>
 
                         <ul>
 
@@ -181,11 +213,11 @@
                             </li>
 
                             <li>
-                                Top 3 Recommendations
+                                Top 3 Worker Recommendations
                             </li>
 
                             <li>
-                                Task Assignment
+                                Worker Assignment
                             </li>
 
                             <li>
@@ -204,7 +236,9 @@
 
     </div>
 
+
     <script src="js/api.js"></script>
+
 
     <script>
 
@@ -218,40 +252,72 @@
                 const workers =
                     await getWorkers();
 
+
+                if (
+                    !Array.isArray(tasks) ||
+                    !Array.isArray(workers)
+                ) {
+
+                    throw new Error(
+                        "Invalid API response"
+                    );
+                }
+
+
+                // Total Tasks
+
                 document.getElementById(
                     "totalTasks"
                 ).innerText =
                     tasks.length;
+
+
+                // Total Workers
 
                 document.getElementById(
                     "totalWorkers"
                 ).innerText =
                     workers.length;
 
+
+                // Pending Tasks
+
                 const pending =
                     tasks.filter(
-                        t => t.status === "Pending"
+                        task =>
+                            task.status === "Pending"
                     ).length;
+
+
+                // Assigned Tasks
 
                 const assigned =
                     tasks.filter(
-                        t => t.status === "Assigned"
+                        task =>
+                            task.status === "Assigned"
                     ).length;
+
+
+                // Completed Tasks
 
                 const completed =
                     tasks.filter(
-                        t => t.status === "Completed"
+                        task =>
+                            task.status === "Completed"
                     ).length;
+
 
                 document.getElementById(
                     "pendingTasks"
                 ).innerText =
                     pending;
 
+
                 document.getElementById(
                     "assignedTasks"
                 ).innerText =
                     assigned;
+
 
                 document.getElementById(
                     "completedTasks"
@@ -269,6 +335,7 @@
                 console.error(error);
             }
         }
+
 
         loadDashboard();
 

@@ -1,5 +1,6 @@
 const API_URL = "http://127.0.0.1:8000";
 
+
 async function getTasks() {
 
     const response = await fetch(
@@ -8,6 +9,7 @@ async function getTasks() {
 
     return await response.json();
 }
+
 
 async function createTask(title) {
 
@@ -29,6 +31,7 @@ async function createTask(title) {
     return await response.json();
 }
 
+
 async function getWorkers() {
 
     const response = await fetch(
@@ -37,6 +40,7 @@ async function getWorkers() {
 
     return await response.json();
 }
+
 
 async function createWorker(worker) {
 
@@ -56,6 +60,7 @@ async function createWorker(worker) {
     return await response.json();
 }
 
+
 async function getRecommendations(taskId) {
 
     const response = await fetch(
@@ -65,10 +70,11 @@ async function getRecommendations(taskId) {
     return await response.json();
 }
 
-async function assignTask(taskId) {
+
+async function assignTask(taskId, workerId) {
 
     const response = await fetch(
-        `${API_URL}/assign/${taskId}`,
+        `${API_URL}/assign/${taskId}/${workerId}`,
         {
             method: "POST"
         }
@@ -76,6 +82,7 @@ async function assignTask(taskId) {
 
     return await response.json();
 }
+
 
 async function completeTask(taskId) {
 

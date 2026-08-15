@@ -62,6 +62,7 @@
 
     </nav>
 
+
     <div class="container mt-4">
 
         <!-- Success Message -->
@@ -71,6 +72,7 @@
             class="alert alert-success d-none">
 
         </div>
+
 
         <!-- Add Worker Form -->
 
@@ -104,10 +106,12 @@
 
                 </div>
 
+
                 <input
                     id="skills"
                     class="form-control mb-3"
                     placeholder="Skills (React, FastAPI, Python...)">
+
 
                 <div class="row">
 
@@ -134,6 +138,7 @@
 
                 </div>
 
+
                 <button
                     onclick="addWorker()"
                     class="btn btn-success">
@@ -145,6 +150,7 @@
             </div>
 
         </div>
+
 
         <!-- Workers List -->
 
@@ -160,6 +166,7 @@
 
     </div>
 
+
     <script src="js/api.js"></script>
 
     <script>
@@ -171,8 +178,7 @@
                     "messageBox"
                 );
 
-            box.innerText =
-                message;
+            box.innerText = message;
 
             box.classList.remove(
                 "d-none"
@@ -186,6 +192,7 @@
 
             }, 3000);
         }
+
 
         async function loadWorkers() {
 
@@ -213,7 +220,7 @@
                                 <span
                                     class="badge bg-primary">
 
-                                    ${worker.category}
+                                    ${worker.category || worker.category_id}
 
                                 </span>
 
@@ -225,7 +232,11 @@
 
                                 <b>Skills:</b>
 
-                                ${worker.skills}
+                                ${
+                                    Array.isArray(worker.skills)
+                                        ? worker.skills.join(", ")
+                                        : "No skills listed"
+                                }
 
                             </p>
 
@@ -254,8 +265,7 @@
 
                 document.getElementById(
                     "workers"
-                ).innerHTML =
-                    html;
+                ).innerHTML = html;
 
             }
 
@@ -269,6 +279,7 @@
             }
         }
 
+
         async function addWorker() {
 
             const name =
@@ -281,10 +292,15 @@
                     "category"
                 ).value.trim();
 
-            const skills =
+            const skillsInput =
                 document.getElementById(
                     "skills"
                 ).value.trim();
+
+            const skills = skillsInput
+                .split(",")
+                .map(skill => skill.trim())
+                .filter(skill => skill !== "");
 
             const rating =
                 document.getElementById(
@@ -296,10 +312,11 @@
                     "experience"
                 ).value;
 
+
             if (
                 !name ||
                 !category ||
-                !skills ||
+                skills.length === 0 ||
                 !rating ||
                 !experience
             ) {
@@ -310,6 +327,7 @@
 
                 return;
             }
+
 
             try {
 
@@ -328,11 +346,14 @@
                     experience: parseInt(
                         experience
                     )
+
                 });
+
 
                 showMessage(
                     "Worker added successfully"
                 );
+
 
                 document.getElementById(
                     "name"
@@ -354,6 +375,7 @@
                     "experience"
                 ).value = "";
 
+
                 loadWorkers();
 
             }
@@ -367,6 +389,7 @@
                 console.error(error);
             }
         }
+
 
         loadWorkers();
 
